@@ -69,9 +69,7 @@
             <button id="nav-user-btn" class="px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950">
                 <i data-lucide="user" class="w-3 h-3"></i> <span>App</span>
             </button>
-            <button id="nav-admin-btn" class="px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white">
-                <i data-lucide="layout-dashboard" class="w-3 h-3"></i> <span>Estudio</span>
-            </button>
+            <!-- Botón de admin removido del frontend público -->
         </div>
     </header>
 
@@ -80,6 +78,25 @@
     <!-- ========================================== -->
     <main id="main-content" class="hidden flex-1 overflow-y-auto pb-24 relative">
         
+        <!-- PANTALLA DE LOGIN ADMIN (OCULTA POR DEFECTO) -->
+        <div id="screen-admin-login" class="hidden absolute inset-0 bg-slateBg z-50 flex-col items-center justify-center p-6">
+            <div class="w-full max-w-xs bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl">
+                <div class="flex justify-center mb-4">
+                    <i data-lucide="lock" class="w-10 h-10 text-sgxBlue"></i>
+                </div>
+                <h2 class="text-white text-xl font-bold text-center mb-6">Acceso a Estudio SGX</h2>
+                <form id="admin-login-form" onsubmit="event.preventDefault();" class="space-y-4">
+                    <input type="password" id="input-admin-password" placeholder="Contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-white focus:border-sgxYellow outline-none transition-colors" />
+                    <button type="submit" class="w-full bg-sgxBlue hover:bg-blue-800 text-white font-bold px-6 py-3 rounded-xl transition-colors shadow-lg">Ingresar</button>
+                    <p id="admin-login-error" class="hidden text-red-400 text-sm text-center mt-2"></p>
+                </form>
+                <button id="btn-back-to-app" class="mt-6 w-full text-slate-400 hover:text-white text-sm flex items-center justify-center space-x-2">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span>Volver a la App</span>
+                </button>
+            </div>
+        </div>
+
         <!-- ESTUDIO (ADMIN) -->
         <div id="view-admin" class="hidden p-6 space-y-6">
             <div class="flex justify-between items-end border-b border-slate-800 pb-4">
@@ -275,10 +292,10 @@
         const screenHome = document.getElementById('screen-home');
         const screenUnlock = document.getElementById('screen-unlock');
         const screenAr = document.getElementById('screen-ar');
+        const screenAdminLogin = document.getElementById('screen-admin-login');
 
         // Botones Navegación Superior
         const btnNavUser = document.getElementById('nav-user-btn');
-        const btnNavAdmin = document.getElementById('nav-admin-btn');
         
         // 5. INICIALIZACIÓN
         lucide.createIcons(); // Renderizar iconos iniciales
@@ -347,13 +364,8 @@
                 elHeader.classList.remove('hidden');
                 elMainContent.classList.remove('hidden');
                 
-                // Comprobar URL de nuevo tras login
-                const params = new URLSearchParams(window.location.search);
-                if (params.get('code')) {
-                    openUnlockScreen();
-                } else {
-                    showHome();
-                }
+                // Manejar el enrutamiento para saber si mostrar el panel Admin o el User
+                handleRouting();
             }
         });
 
@@ -445,19 +457,66 @@
 
         // 9. NAVEGACIÓN Y CONTROLADORES DE PANTALLA
         
-        // Cambiar a Vista Admin
-        btnNavAdmin.addEventListener('click', () => {
-            viewUser.classList.add('hidden');
-            viewAdmin.classList.remove('hidden');
-            elBottomNav.classList.add('hidden');
+        // Enrutador simple basado en el hash de la URL (#admin)
+        function handleRouting() {
+            const hash = window.location.hash;
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+
+            if (hash === '#admin') {
+                // Mostrar pantalla de login admin, ocultar todo lo demás
+                viewUser.classList.add('hidden');
+                viewAdmin.classList.add('hidden');
+                screenAdminLogin.classList.remove('hidden');
+                screenAdminLogin.classList.add('flex');
+                elBottomNav.classList.add('hidden');
+                
+                document.getElementById('input-admin-password').value = '';
+                document.getElementById('admin-login-error').classList.add('hidden');
+            } else {
+                // Modo Usuario normal
+                screenAdminLogin.classList.add('hidden');
+                screenAdminLogin.classList.remove('flex');
+                viewAdmin.classList.add('hidden');
+                viewUser.classList.remove('hidden');
+                
+                if (code) {
+                    openUnlockScreen();
+                } else {
+                    showHome();
+                }
+            }
+        }
+
+        // Escuchar cambios en la URL 
+        window.addEventListener('hashchange', handleRouting);
+
+        // Lógica de Login del Administrador
+        document.getElementById('admin-login-form').addEventListener('submit', () => {
+            const pwd = document.getElementById('input-admin-password').value;
+            const errorEl = document.getElementById('admin-login-error');
             
-            // Estilos de botones
-            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxBlue text-white";
-            btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
+            if (pwd === 'sgx2026') {
+                // Contraseña correcta: Ocultar login, mostrar panel admin
+                screenAdminLogin.classList.add('hidden');
+                screenAdminLogin.classList.remove('flex');
+                viewAdmin.classList.remove('hidden');
+                errorEl.classList.add('hidden');
+            } else {
+                errorEl.innerText = "Contraseña incorrecta";
+                errorEl.classList.remove('hidden');
+            }
         });
 
-        // Cambiar a Vista Usuario
-        btnNavUser.addEventListener('click', showHome);
+        // Volver a la app desde el login admin
+        document.getElementById('btn-back-to-app').addEventListener('click', () => {
+            window.location.hash = ''; // Navegar a la raíz dispara handleRouting
+        });
+
+        // Cambiar a Vista Usuario desde el botón superior de navegación
+        btnNavUser.addEventListener('click', () => {
+            window.location.hash = ''; // Navegar a la raíz
+        });
 
         function showHome() {
             viewAdmin.classList.add('hidden');
@@ -476,7 +535,6 @@
 
             // Estilos de botones
             btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950";
-            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
         }
 
         function openUnlockScreen() {
@@ -495,7 +553,6 @@
             screenUnlock.classList.add('flex');
 
             btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950";
-            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
             
             document.getElementById('unlock-error').classList.add('hidden');
         }
