@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SGX AR | Spatialgineers</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sgxBlue: '#32527B',
+                        sgxYellow: '#FDCC0D',
+                        slateBg: '#0f172a'
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Model Viewer para AR -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+    <style>
+        /* Estilos base para evitar scroll horizontal y comportamientos raros en móvil */
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background-color: #0f172a;
+            color: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        /* Ocultar barra de scroll para un look más limpio de App */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="selection:bg-sgxYellow/30 flex flex-col max-w-md mx-auto relative min-h-screen shadow-2xl shadow-sgxBlue/20">
+
+    <!-- ========================================== -->
+    <!-- PANTALLA DE CARGA -->
+    <!-- ========================================== -->
+    <div id="loading-screen" class="absolute inset-0 z-[100] bg-slateBg flex items-center justify-center text-sgxYellow font-mono">
+        <div class="animate-pulse flex flex-col items-center">
+            <i data-lucide="box" class="w-12 h-12 mb-4 animate-spin-slow"></i>
+            <p>INICIANDO SGX SYSTEMS...</p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- NAVEGACIÓN SUPERIOR -->
+    <!-- ========================================== -->
+    <header id="main-header" class="hidden bg-slate-900/80 backdrop-blur-md border-b border-slate-800 p-4 sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center space-x-2 text-sgxYellow">
+            <i data-lucide="box" class="w-6 h-6"></i>
+            <h1 class="font-bold tracking-wider text-sm">SGX <span class="text-white">AR</span></h1>
+        </div>
+        
+        <div class="flex bg-slate-800 rounded-full p-1 border border-slate-700">
+            <button id="nav-user-btn" class="px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950">
+                <i data-lucide="user" class="w-3 h-3"></i> <span>App</span>
+            </button>
+            <button id="nav-admin-btn" class="px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white">
+                <i data-lucide="layout-dashboard" class="w-3 h-3"></i> <span>Estudio</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- CONTENIDO PRINCIPAL -->
+    <!-- ========================================== -->
+    <main id="main-content" class="hidden flex-1 overflow-y-auto pb-24 relative">
+        
+        <!-- ESTUDIO (ADMIN) -->
+        <div id="view-admin" class="hidden p-6 space-y-6">
+            <div class="flex justify-between items-end border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Spatialgineers Hub</h2>
+                    <p class="text-sm text-gray-400">Despliega activos 3D para el mundo real.</p>
+                </div>
+                <button id="toggle-add-btn" class="bg-sgxBlue hover:bg-blue-800 text-white p-2 rounded-lg shadow-lg flex items-center transition-colors">
+                    <i data-lucide="plus" id="toggle-add-icon" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulario de Creación -->
+            <form id="admin-add-form" onsubmit="event.preventDefault();" class="hidden bg-slate-900 border border-sgxBlue/50 p-5 rounded-xl space-y-4 shadow-xl shadow-sgxBlue/10">
+                <h3 class="font-semibold text-sgxYellow mb-2">Desplegar Nueva Experiencia</h3>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Nombre del Activo</label>
+                    <input type="text" id="input-title" required placeholder="ej., Infinite Borikua Wayuko" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white focus:border-sgxYellow outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Descripción</label>
+                    <input type="text" id="input-desc" placeholder="Asset optimizado para WebXR" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white focus:border-sgxYellow outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">URL del Modelo 3D (.glb)</label>
+                    <input type="url" id="input-model" value="https://modelviewer.dev/shared-assets/models/Astronaut.glb" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white focus:border-sgxYellow outline-none font-mono text-xs" />
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">URL de la Imagen Miniatura</label>
+                    <input type="url" id="input-thumb" value="https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?auto=format&fit=crop&q=80&w=400" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white focus:border-sgxYellow outline-none font-mono text-xs" />
+                </div>
+                <button type="submit" id="btn-submit-asset" class="w-full bg-sgxBlue hover:bg-blue-800 text-white py-2 rounded-lg font-bold mt-2 transition-colors">Generar Código SGX</button>
+            </form>
+
+            <!-- Lista de Activos Admin -->
+            <div id="admin-assets-list" class="space-y-4">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+
+        <!-- APP (USER) -->
+        <div id="view-user" class="block">
+            
+            <!-- HOME -->
+            <div id="screen-home" class="p-6 block">
+                <div class="mb-8 mt-4">
+                    <h2 class="text-3xl font-bold text-white mb-1">Tu Colección SGX</h2>
+                    <p class="text-slate-400">Ingresa códigos para desbloquear activos 3D.</p>
+                </div>
+                
+                <div id="user-empty-state" class="flex flex-col items-center justify-center mt-20 text-center space-y-4">
+                    <div class="w-24 h-24 rounded-full bg-slate-900 flex items-center justify-center border border-slate-800 shadow-[0_0_50px_rgba(50,82,123,0.2)]">
+                        <i data-lucide="unlock" class="w-10 h-10 text-slate-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-300">Bóveda Vacía</h3>
+                        <p class="text-sm text-slate-500 max-w-[200px]">Encuentra códigos SGX o escanea QRs físicos para construir tu colección.</p>
+                    </div>
+                </div>
+
+                <div id="user-assets-grid" class="grid grid-cols-2 gap-4 hidden">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <!-- UNLOCK SCREEN -->
+            <div id="screen-unlock" class="absolute inset-0 bg-slateBg z-40 hidden flex-col">
+                <div class="p-4 flex justify-between items-center bg-slate-900/80 border-b border-slate-800 z-10">
+                    <button id="btn-close-unlock" class="p-2 bg-slate-800 rounded-full text-white hover:bg-slate-700 transition">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                    <div class="text-sgxYellow font-mono text-sm tracking-widest bg-sgxYellow/10 px-3 py-1 rounded-full border border-sgxYellow/30">
+                        DESBLOQUEO_SGX
+                    </div>
+                    <div class="w-10"></div> 
+                </div>
+
+                <div class="flex-1 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-sgxBlue/20 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="w-20 h-20 bg-slate-900 rounded-full border-2 border-sgxBlue flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(50,82,123,0.4)]">
+                        <i data-lucide="unlock" class="w-10 h-10 text-sgxYellow"></i>
+                    </div>
+
+                    <h3 class="text-2xl text-white font-bold mb-2 text-center">Desbloquear Activo</h3>
+                    <p class="text-sm text-slate-400 mb-8 text-center max-w-[280px]">
+                        Ingresa el código alfanumérico de 6 dígitos que aparece debajo del QR de Spatialgineers.
+                    </p>
+                    
+                    <form id="unlock-form" onsubmit="event.preventDefault();" class="w-full max-w-xs space-y-4 relative z-10">
+                        <input type="text" id="input-unlock-code" placeholder="Ej. A1B2C3" maxlength="8" class="w-full bg-slate-900 border-2 border-slate-700 rounded-xl px-4 py-4 text-center text-white font-mono text-2xl uppercase tracking-widest focus:border-sgxYellow outline-none transition-colors" />
+                        <button type="submit" id="btn-submit-unlock" class="w-full bg-sgxYellow hover:bg-yellow-400 text-gray-950 font-bold px-6 py-4 rounded-xl disabled:opacity-50 transition-colors shadow-lg">
+                            Desbloquear
+                        </button>
+                        <p id="unlock-error" class="hidden text-red-400 text-sm mt-2 font-mono text-center bg-red-500/10 py-2 rounded-lg border border-red-500/20"></p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- AR VIEWER SCREEN -->
+            <div id="screen-ar" class="absolute inset-0 bg-slateBg z-50 hidden flex-col">
+                <div class="p-4 flex items-center bg-slate-900/50 backdrop-blur-md absolute top-0 w-full z-10 border-b border-white/5">
+                    <button id="btn-close-ar" class="p-2 bg-black/40 rounded-full text-white mr-4 hover:bg-black/60 transition">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h2 id="ar-title" class="text-white font-bold">Título</h2>
+                        <p class="text-xs text-sgxYellow font-mono tracking-widest">SPATIALGINEERS ASSET</p>
+                    </div>
+                </div>
+
+                <div class="flex-1 relative w-full h-full bg-gradient-to-b from-slateBg to-black">
+                    <!-- Model Viewer inyectado vía JS -->
+                    <div id="model-viewer-container" class="w-full h-full"></div>
+                </div>
+                
+                <div class="bg-slate-900 p-6 border-t border-slate-800 rounded-t-3xl relative -mt-4 z-10 pb-10">
+                    <div class="w-12 h-1 bg-slate-700 rounded-full mx-auto mb-6"></div>
+                    <div class="flex flex-col space-y-4">
+                        <p id="ar-desc" class="text-slate-300 text-sm leading-relaxed">Descripción</p>
+                        <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 rounded-full bg-sgxYellow animate-pulse"></div>
+                                <span class="text-xs text-sgxYellow font-mono uppercase tracking-wider">Activo listo para proyección</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500 font-mono">
+                                SGX.SHOWCASE
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BARRA INFERIOR (Solo en Modo Usuario y Home) -->
+    <!-- ========================================== -->
+    <div id="bottom-nav" class="hidden absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-slateBg via-slateBg to-transparent flex justify-center z-30">
+        <button id="btn-open-scanner" class="bg-sgxYellow hover:bg-yellow-400 text-gray-950 rounded-full py-4 px-8 font-bold shadow-[0_0_30px_rgba(253,204,13,0.3)] flex items-center space-x-2 transition-transform active:scale-95">
+            <i data-lucide="key-round" class="w-6 h-6"></i>
+            <span>Ingresar Código SGX</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA JAVASCRIPT (VANILLA + FIREBASE) -->
+    <!-- ========================================== -->
+    <script type="module">
+        // 1. IMPORTACIONES DE FIREBASE VÍA CDN
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        // Importamos todas las opciones de persistencia para escalar graciosamente en móviles
+        import { getAuth, signInAnonymously, onAuthStateChanged, setPersistence, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // 2. CONFIGURACIÓN
+        const firebaseConfig = {
+            apiKey: "AIzaSyDc9tMhojxBYIDAbu5GMAqW4vNTc_AqX5Y",
+            authDomain: "sgx-ar-hunt.firebaseapp.com",
+            projectId: "sgx-ar-hunt",
+            storageBucket: "sgx-ar-hunt.firebasestorage.app",
+            messagingSenderId: "275961437368",
+            appId: "1:275961437368:web:374b6fe7332a49e680284d",
+            measurementId: "G-QV8KZR2V97"
+        };
+        
+        // Dominio final para los QR
+        const APP_BASE_URL = "https://spatialgineers.github.io/SGX/"; 
+        const APP_ID = "sgx-ar-hunt";
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 3. ESTADO GLOBAL
+        let currentUser = null;
+        let publicAssets = [];
+        let unlockedAssetIds = [];
+        let isAddingFormVisible = false;
+
+        // 4. ELEMENTOS DEL DOM
+        const elLoading = document.getElementById('loading-screen');
+        const elHeader = document.getElementById('main-header');
+        const elMainContent = document.getElementById('main-content');
+        const elBottomNav = document.getElementById('bottom-nav');
+        
+        // Vistas principales
+        const viewAdmin = document.getElementById('view-admin');
+        const viewUser = document.getElementById('view-user');
+        
+        // Pantallas Usuario
+        const screenHome = document.getElementById('screen-home');
+        const screenUnlock = document.getElementById('screen-unlock');
+        const screenAr = document.getElementById('screen-ar');
+
+        // Botones Navegación Superior
+        const btnNavUser = document.getElementById('nav-user-btn');
+        const btnNavAdmin = document.getElementById('nav-admin-btn');
+        
+        // 5. INICIALIZACIÓN
+        lucide.createIcons(); // Renderizar iconos iniciales
+
+        // Comprobar parámetros de URL al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+            if (code) {
+                document.getElementById('input-unlock-code').value = code.toUpperCase();
+            }
+        });
+
+        // 6. CARGAR ACTIVOS PÚBLICOS INDEPENDIENTEMENTE DE AUTH
+        const assetsRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'ar_assets');
+        onSnapshot(assetsRef, (snapshot) => {
+            publicAssets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderAdminList();
+            if(currentUser) renderUserGrid();
+        }, (error) => console.error("Error fetching public assets:", error));
+
+
+        // 7. AUTENTICACIÓN Y PERSISTENCIA (MÓVIL FRIENDLY)
+        const initAuth = async () => {
+            try {
+                // 1. Prioridad: IndexedDB (Estándar moderno, el más robusto en móviles iOS/Android para mantener la sesión)
+                await setPersistence(auth, indexedDBLocalPersistence);
+                await signInAnonymously(auth);
+            } catch (err) {
+                console.warn("IndexedDB falló. Intentando LocalStorage...", err);
+                try {
+                    // 2. Fallback: LocalStorage 
+                    await setPersistence(auth, browserLocalPersistence);
+                    await signInAnonymously(auth);
+                } catch (err2) {
+                    console.warn("LocalStorage falló. Usando memoria temporal (se perderá al cerrar la pestaña)...", err2);
+                    try {
+                        // 3. Fallback de emergencia: Memoria (Evita que la app crashee en Iframes bloqueados)
+                        await setPersistence(auth, inMemoryPersistence);
+                        await signInAnonymously(auth);
+                    } catch (fallbackErr) {
+                        console.error("Fallo total de Auth:", fallbackErr);
+                        elLoading.classList.add('hidden');
+                        elHeader.classList.remove('hidden');
+                        elMainContent.classList.remove('hidden');
+                        showHome();
+                    }
+                }
+            }
+        };
+        initAuth();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                
+                // Fetch User's Unlocked Assets
+                const unlockedRef = collection(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'unlocked');
+                onSnapshot(unlockedRef, (snapshot) => {
+                    unlockedAssetIds = snapshot.docs.map(doc => doc.data().assetId);
+                    renderUserGrid();
+                }, (error) => console.error("Error fetching unlocked assets:", error));
+                
+                // Quitar loading y mostrar app
+                elLoading.classList.add('hidden');
+                elHeader.classList.remove('hidden');
+                elMainContent.classList.remove('hidden');
+                
+                // Comprobar URL de nuevo tras login
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('code')) {
+                    openUnlockScreen();
+                } else {
+                    showHome();
+                }
+            }
+        });
+
+        // 8. RENDERIZADO DE INTERFAZ (UI)
+        
+        // Renderizar Lista Admin
+        function renderAdminList() {
+            const listEl = document.getElementById('admin-assets-list');
+            if (publicAssets.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 border border-dashed border-slate-800 rounded-xl">
+                        <i data-lucide="box" class="w-10 h-10 mx-auto text-slate-600 mb-2"></i>
+                        <p class="text-slate-500">No hay activos desplegados aún.</p>
+                    </div>`;
+            } else {
+                listEl.innerHTML = publicAssets.map(asset => {
+                    const finalAppUrl = `${APP_BASE_URL}?code=${asset.id}`;
+                    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(finalAppUrl)}&color=000000&bgcolor=ffffff`;
+                    
+                    return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex gap-4 items-center">
+                        <div class="bg-white p-2 rounded-xl shrink-0 text-center shadow-inner">
+                            <img src="${qrUrl}" alt="QR Code" class="w-20 h-20 rounded mb-1 mx-auto" />
+                            <span class="text-black font-mono font-bold text-[11px] uppercase tracking-widest">${asset.id}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-lg text-white truncate">${asset.title}</h4>
+                            <p class="text-xs text-slate-400 truncate mb-2">${asset.description}</p>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[10px] bg-slate-800 text-sgxYellow px-2 py-1 rounded font-mono border border-sgxYellow/30">
+                                    ID: ${asset.id}
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="window.deleteAsset('${asset.id}')" class="text-slate-500 hover:text-red-400 p-2 transition-colors">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+            lucide.createIcons(); // Recargar iconos nuevos
+        }
+
+        // Función Global para borrar
+        window.deleteAsset = async (id) => {
+            if(confirm("¿Seguro que deseas eliminar este activo SGX?")) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'ar_assets', id));
+                } catch(e) { console.error("Error al borrar", e); }
+            }
+        };
+
+        // Renderizar Grid Usuario
+        function renderUserGrid() {
+            const emptyEl = document.getElementById('user-empty-state');
+            const gridEl = document.getElementById('user-assets-grid');
+            
+            const userUnlockedAssets = publicAssets.filter(asset => unlockedAssetIds.includes(asset.id));
+
+            if (userUnlockedAssets.length === 0) {
+                emptyEl.classList.remove('hidden');
+                emptyEl.classList.add('flex');
+                gridEl.classList.add('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                emptyEl.classList.remove('flex');
+                gridEl.classList.remove('hidden');
+                
+                gridEl.innerHTML = userUnlockedAssets.map(asset => `
+                    <div onclick="window.viewAsset('${asset.id}')" class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 cursor-pointer hover:border-sgxYellow/50 transition-all group relative">
+                        <div class="absolute top-2 right-2 z-10 bg-black/50 backdrop-blur-md p-1.5 rounded-full border border-slate-700">
+                            <i data-lucide="box" class="w-3 h-3 text-sgxYellow"></i>
+                        </div>
+                        <img src="${asset.thumbnailUrl}" alt="${asset.title}" class="w-full h-32 object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                        <div class="p-3 bg-gradient-to-t from-slate-900 to-transparent absolute bottom-0 w-full">
+                            <h4 class="font-bold text-sm text-white truncate drop-shadow-md">${asset.title}</h4>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // Función Global para ver en AR
+        window.viewAsset = (id) => {
+            const asset = publicAssets.find(a => a.id === id);
+            if(asset) openARViewer(asset);
+        }
+
+        // 9. NAVEGACIÓN Y CONTROLADORES DE PANTALLA
+        
+        // Cambiar a Vista Admin
+        btnNavAdmin.addEventListener('click', () => {
+            viewUser.classList.add('hidden');
+            viewAdmin.classList.remove('hidden');
+            elBottomNav.classList.add('hidden');
+            
+            // Estilos de botones
+            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxBlue text-white";
+            btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
+        });
+
+        // Cambiar a Vista Usuario
+        btnNavUser.addEventListener('click', showHome);
+
+        function showHome() {
+            viewAdmin.classList.add('hidden');
+            viewUser.classList.remove('hidden');
+            
+            screenUnlock.classList.add('hidden');
+            screenUnlock.classList.remove('flex');
+            
+            screenAr.classList.add('hidden');
+            screenAr.classList.remove('flex');
+
+            screenHome.classList.add('block');
+            screenHome.classList.remove('hidden');
+            
+            elBottomNav.classList.remove('hidden');
+
+            // Estilos de botones
+            btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950";
+            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
+        }
+
+        function openUnlockScreen() {
+            viewAdmin.classList.add('hidden');
+            viewUser.classList.remove('hidden');
+            
+            screenHome.classList.add('hidden');
+            screenHome.classList.remove('block');
+            
+            screenAr.classList.add('hidden');
+            screenAr.classList.remove('flex');
+            
+            elBottomNav.classList.add('hidden');
+
+            screenUnlock.classList.remove('hidden');
+            screenUnlock.classList.add('flex');
+
+            btnNavUser.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 bg-sgxYellow text-gray-950";
+            btnNavAdmin.className = "px-3 py-1 text-xs font-medium rounded-full transition-colors flex items-center space-x-1 text-gray-400 hover:text-white";
+            
+            document.getElementById('unlock-error').classList.add('hidden');
+        }
+
+        function openARViewer(asset) {
+            screenHome.classList.add('hidden');
+            screenHome.classList.remove('block');
+            
+            screenUnlock.classList.add('hidden');
+            screenUnlock.classList.remove('flex');
+
+            elBottomNav.classList.add('hidden');
+
+            document.getElementById('ar-title').innerText = asset.title;
+            document.getElementById('ar-desc').innerText = asset.description;
+            
+            // Inyectar <model-viewer> dinámicamente
+            const container = document.getElementById('model-viewer-container');
+            container.innerHTML = `
+                <model-viewer 
+                    id="sgx-ar-viewer"
+                    src="${asset.modelUrl}" 
+                    ar 
+                    ar-modes="webxr scene-viewer quick-look" 
+                    camera-controls 
+                    auto-rotate
+                    shadow-intensity="1"
+                    exposure="1.2"
+                    environment-image="neutral"
+                    style="width: 100%; height: 100%; outline: none;"
+                >
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-20 hidden md:block text-center">
+                        <i data-lucide="box" class="w-24 h-24 mx-auto mb-4 text-white"></i>
+                        <p class="font-mono text-sm tracking-widest text-white">ARRASTRA PARA ROTAR</p>
+                        <p class="font-mono text-xs mt-2 text-white">ABRE EN MÓVIL PARA AR</p>
+                    </div>
+                </model-viewer>
+                
+                <!-- BOTÓN FORZADO MANUAL: Este botón siempre se verá y llamará a la función nativa de AR -->
+                <button onclick="document.getElementById('sgx-ar-viewer').activateAR()" class="absolute bottom-32 left-1/2 -translate-x-1/2 w-64 bg-sgxYellow text-gray-950 py-4 rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(253,204,13,0.4)] flex justify-center items-center space-x-2 transition-transform active:scale-95 z-[60]">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                    <span>Ver en Cámara AR</span>
+                </button>
+            `;
+            lucide.createIcons();
+
+            screenAr.classList.remove('hidden');
+            screenAr.classList.add('flex');
+        }
+
+        // Clics directos
+        document.getElementById('btn-open-scanner').addEventListener('click', openUnlockScreen);
+        document.getElementById('btn-close-unlock').addEventListener('click', showHome);
+        document.getElementById('btn-close-ar').addEventListener('click', () => {
+            document.getElementById('model-viewer-container').innerHTML = ''; // Limpiar memoria 3D
+            showHome();
+        });
+
+
+        // 10. LÓGICA DE FORMULARIOS
+
+        // Toggle form admin
+        const addForm = document.getElementById('admin-add-form');
+        const iconAdd = document.getElementById('toggle-add-icon');
+        document.getElementById('toggle-add-btn').addEventListener('click', () => {
+            isAddingFormVisible = !isAddingFormVisible;
+            if(isAddingFormVisible) {
+                addForm.classList.remove('hidden');
+                iconAdd.setAttribute('data-lucide', 'x');
+            } else {
+                addForm.classList.add('hidden');
+                iconAdd.setAttribute('data-lucide', 'plus');
+            }
+            lucide.createIcons();
+        });
+
+        // Crear Asset
+        document.getElementById('admin-add-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-asset');
+            btn.innerText = "Guardando...";
+            btn.disabled = true;
+
+            const title = document.getElementById('input-title').value;
+            const desc = document.getElementById('input-desc').value;
+            const modelUrl = document.getElementById('input-model').value;
+            const thumbUrl = document.getElementById('input-thumb').value;
+
+            const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const newDocRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'ar_assets', shortId);
+            
+            try {
+                await setDoc(newDocRef, {
+                    title,
+                    description: desc,
+                    modelUrl,
+                    thumbnailUrl: thumbUrl,
+                    createdAt: serverTimestamp()
+                });
+                // Limpiar form
+                document.getElementById('input-title').value = '';
+                document.getElementById('input-desc').value = '';
+                
+                isAddingFormVisible = false;
+                addForm.classList.add('hidden');
+                iconAdd.setAttribute('data-lucide', 'plus');
+                lucide.createIcons();
+            } catch(err) {
+                console.error(err);
+                alert("Error al guardar");
+            }
+            btn.innerText = "Generar Código SGX";
+            btn.disabled = false;
+        });
+
+        // Formulario de Desbloqueo
+        document.getElementById('unlock-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-unlock');
+            const errorEl = document.getElementById('unlock-error');
+            const scanId = document.getElementById('input-unlock-code').value.toUpperCase().trim();
+            
+            if(!scanId) return;
+
+            if (publicAssets.length === 0) {
+                 errorEl.innerText = "Cargando activos de red... intenta de nuevo.";
+                 errorEl.classList.remove('hidden');
+                 return;
+            }
+
+            btn.innerText = "Validando...";
+            btn.disabled = true;
+            errorEl.classList.add('hidden');
+
+            setTimeout(async () => {
+                const assetToUnlock = publicAssets.find(a => a.id.toUpperCase() === scanId);
+                
+                if (!assetToUnlock) {
+                    errorEl.innerText = "Código Inválido. Verifica el ID.";
+                    errorEl.classList.remove('hidden');
+                    btn.innerText = "Desbloquear";
+                    btn.disabled = false;
+                    return;
+                }
+
+                // Si el usuario es nulo por bloqueos de iframes, permitir ver en AR sin guardar local
+                if (!currentUser) {
+                    document.getElementById('input-unlock-code').value = ''; // clean
+                    openARViewer(assetToUnlock);
+                    btn.innerText = "Desbloquear";
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (unlockedAssetIds.includes(assetToUnlock.id)) {
+                    document.getElementById('input-unlock-code').value = ''; // clean
+                    openARViewer(assetToUnlock);
+                    btn.innerText = "Desbloquear";
+                    btn.disabled = false;
+                    return;
+                }
+
+                try {
+                    await setDoc(doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'unlocked', assetToUnlock.id), {
+                        assetId: assetToUnlock.id,
+                        unlockedAt: serverTimestamp()
+                    });
+                    document.getElementById('input-unlock-code').value = ''; // clean
+                    openARViewer(assetToUnlock);
+                } catch (err) {
+                    console.error(err);
+                    errorEl.innerText = "Error de red. Intenta de nuevo.";
+                    errorEl.classList.remove('hidden');
+                }
+                
+                btn.innerText = "Desbloquear";
+                btn.disabled = false;
+
+            }, 800); // Simulando procesamiento
+        });
+
+    </script>
+</body>
+</html>
