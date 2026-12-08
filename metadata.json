@@ -1,0 +1,7 @@
+{
+  "name": "SGX AR | Spatialgineers",
+  "description": "Caza de reliquias en realidad aumentada de Spatialgineers: escanea códigos QR, desbloquea activos 3D del SGX Framework y proyéctalos en tu entorno.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

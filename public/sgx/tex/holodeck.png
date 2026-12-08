@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preload" href="/brand/summit-logo.png" as="image" type="image/png" />
+    <meta name="theme-color" content="#050505" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preload" href="/brand/summit-logo.png" as="image" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Summit 2026" />
+    <title>Spatialgineers Summit 2026 · 11–13 Dic · San Juan, PR</title>
+    <meta name="description" content="Ingeniando Imaginación, Construyendo Realidades. Tres días de spatial computing, XR e inteligencia artificial: Días 1 y 2 por YouTube Live, presentaciones de artistas en Roblox y el SGX Showcase del Día 3 en Chroma Space Studios. Gratis y en español. Explora y gana XP." />
+    <!-- Google Fonts per SGX Design System v2026.10: Orbitron (display), Chakra Petch (HUD), Exo 2 (body), Share Tech Mono (telemetry) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- The 3D core and the pillar art come from the CDN: open the connection early. -->
+    <link rel="preconnect" href="https://cdn.spatialgineers.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@400;500;600;700&family=Exo+2:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- OpenGraph Social Cards (WhatsApp, LinkedIn, Discord, Facebook) -->
+    <meta property="og:site_name" content="Spatialgineers Summit 2026" />
+    <meta property="og:title" content="Spatialgineers Summit 2026 · Ingeniando Imaginación, Construyendo Realidades" />
+    <meta property="og:description" content="Tres días de spatial computing por YouTube Live, artistas en Roblox y el SGX Showcase en Chroma Space Studios (San Juan, PR). Gratis y en español. Explora el núcleo 3D interactivo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PR" />
+    <meta property="og:url" content="https://summit.spatialgineers.com/" />
+    <meta property="og:image" content="https://summit.spatialgineers.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Spatialgineers Summit 2026 - San Juan Puerto Rico" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Spatialgineers Summit 2026 · 11–13 Dic · San Juan, PR" />
+    <meta name="twitter:description" content="Tres días de spatial computing por YouTube Live y el SGX Showcase en Chroma Space Studios. Gratis y en español. Explora el núcleo 3D y gana XP." />
+    <meta name="twitter:image" content="https://summit.spatialgineers.com/og-image.jpg" />
+
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <!-- Plain-text summary for AI assistants and answer engines (see /robots.txt). -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <!-- Who organizes the Summit: the studio and its two founders (always named together). -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://spatialgineers.com/#org",
+          "name": "Spatialgineers LLC",
+          "url": "https://spatialgineers.com",
+          "email": "info@spatialgineers.com",
+          "slogan": "Ingeniando imaginación, construyendo realidades.",
+          "description": "Estudio de ingeniería creativa y computación espacial de Puerto Rico.",
+          "areaServed": "Puerto Rico",
+          "sameAs": ["https://www.instagram.com/spatialgineers", "https://www.youtube.com/@spatialgineers"],
+          "founder": [
+            { "@type": "Person", "name": "Danelson Maldonado González", "alternateName": "The Highgineer", "jobTitle": "CEO y Director Creativo" },
+            { "@type": "Person", "name": "Ricardo A. Hernández Díaz", "alternateName": "Lightning Fingers", "jobTitle": "CPO y Director Técnico" }
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://summit.spatialgineers.com/#website",
+          "name": "Spatialgineers Summit 2026",
+          "url": "https://summit.spatialgineers.com",
+          "inLanguage": ["es", "en"],
+          "publisher": { "@id": "https://spatialgineers.com/#org" }
+        }
+      ]
+    }
+    </script>
+    <!-- Schema.org Event Structured Data (JSON-LD) for Search Engine Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "Spatialgineers Summit 2026",
+      "description": "Tres días de spatial computing, experiencias inmersivas XR e inteligencia artificial. Días 1 y 2 por YouTube Live; Día 3 (SGX Showcase) en Chroma Space Studios, San Juan.", "inLanguage": "es",
+      "startDate": "2026-12-11T10:00:00-04:00",
+      "endDate": "2026-12-13T16:00:00-04:00",
+      "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": [
+        {
+          "@type": "Place",
+          "name": "Chroma Space Studios",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "San Juan",
+            "addressRegion": "PR",
+            "addressCountry": "US"
+          }
+        },
+        {
+          "@type": "VirtualLocation",
+          "url": "https://www.youtube.com/@spatialgineers"
+        }
+      ],
+      "organizer": {
+        "@type": "Organization",
+        "name": "Spatialgineers LLC",
+        "url": "https://spatialgineers.com"
+      },
+      "url": "https://summit.spatialgineers.com",
+      "image": "https://cdn.spatialgineers.com/Branding/Summit/Spat%20Summit%20Icon%20Logo%20BY.png",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "validFrom": "2026-01-01T00:00:00-04:00"
+      }
+    }
+    </script>
+
+    <script>
+      // Suppress benign WebSocket/HMR connection rejections in AI Studio preview iframe
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason;
+        var message = reason ? (reason.message || String(reason)) : '';
+        var stack = reason ? (reason.stack || '') : '';
+        if (
+          message.indexOf('WebSocket') !== -1 ||
+          message.indexOf('failed to connect') !== -1 ||
+          stack.indexOf('@vite/client') !== -1 ||
+          stack.indexOf('client.mjs') !== -1
+        ) {
+          event.preventDefault();
+        }
+      });
+    </script>
+    <script type="module" crossorigin src="/assets/index-CC5ulmdr.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-D4u0IAqU.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-firebase-urcOPcTW.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-6m2MU2rT.css">
+  </head>
+  <body class="bg-[#050505] text-slate-100 font-body antialiased select-none overflow-x-clip">
+    <div id="root">
+      <noscript>
+        <div style="padding: 2.5rem; max-width: 800px; margin: 0 auto; color: #ffffff; background: #1A1A1A; font-family: sans-serif; line-height: 1.6;">
+          <h1 style="color: #00DDFF; font-size: 1.8rem; margin-bottom: 0.5rem;">Spatialgineers Summit 2026 · San Juan, Puerto Rico</h1>
+          <p style="color: #FDCC0D; font-weight: bold;">Diciembre 11, 12 y 13, 2026 · YouTube Live y Chroma Space Studios (Día 3)</p>
+          <p>Tres días de spatial computing, experiencias inmersivas XR, portafolios de los 8 Initiates del SGX Guild y el SGX Showcase en vivo. Gratis y en español. Activa JavaScript para explorar la plataforma.</p>
+          <p>© 2026 Spatialgineers LLC. Todos los derechos reservados.</p>
+        </div>
+      </noscript>
+    </div>
+  </body>
+</html>
+
